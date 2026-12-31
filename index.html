@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A New Year Gift for Ahmed</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:radial-gradient(ellipse at top,#10307a,#06123a 60%,#020818);color:#fff;min-height:100vh;overflow-x:hidden}
+canvas#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.screen{position:relative;z-index:1;display:none;min-height:100vh;padding:24px 16px;animation:fade .8s}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#start{text-align:center;display:none;flex-direction:column;align-items:center;justify-content:center}
+#start.active{display:flex}
+.gift{font-size:130px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 25px #8fb4ff)}
+@keyframes float{50%{transform:translateY(-14px) rotate(3deg)}}
+h1{font-size:1.6rem;color:#e8f0ff;text-shadow:0 0 14px #7aa7ff;margin:10px 0}
+.sub{color:#c9d8ff;margin-bottom:22px}
+.btn{background:linear-gradient(135deg,#dfe8ff,#9db8ff);color:#0a1d52;border:0;border-radius:30px;padding:14px 28px;font-size:1.1rem;font-weight:700;cursor:pointer;box-shadow:0 0 22px #6f9bff;font-family:inherit}
+.btn:active{transform:scale(.96)}
+.glass{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22);border-radius:20px;box-shadow:0 0 25px rgba(90,140,255,.3)}
+.wrap{max-width:720px;margin:0 auto}
+h2{text-align:center;margin:14px 0 18px;color:#e8f0ff;text-shadow:0 0 12px #7aa7ff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.box{padding:22px 8px;text-align:center;cursor:pointer;font-size:2.4rem;transition:.3s;animation:glow 2.5s infinite alternate}
+.box small{display:block;font-size:.9rem;margin-top:6px;color:#d4e0ff}
+.box:hover{transform:scale(1.05)}
+@keyframes glow{to{box-shadow:0 0 38px rgba(150,190,255,.7)}}
+.nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.nav button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 14px;cursor:pointer;font-family:inherit}
+.nav button.on{background:#9db8ff;color:#0a1d52}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(2,8,24,.8);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal .card{max-width:640px;max-height:85vh;overflow:auto;padding:26px 22px;line-height:2;font-size:1.05rem;white-space:pre-line;animation:fade .5s}
+.close{display:block;margin:18px auto 0}
+.item{padding:16px;margin-bottom:12px;line-height:1.9;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.flip{padding:18px 10px;text-align:center;cursor:pointer;min-height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.flip b{font-size:1.5rem;color:#bcd0ff}
+textarea,input[type=text]{width:100%;padding:12px;border-radius:14px;border:1px solid #9db8ff;background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-size:1rem;margin-bottom:10px}
+#music{position:fixed;top:12px;left:12px;z-index:30;width:46px;height:46px;border-radius:50%;border:0;font-size:1.3rem;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;display:none;backdrop-filter:blur(8px)}
+#end{text-align:center;display:none;align-items:center;justify-content:center}
+#end.active{display:flex}
+#end h1{font-size:3rem;background:linear-gradient(90deg,#fff,#b8c6e0,#fff,#c9d4ee);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 0 18px #7aa7ff)}
+@keyframes shine{to{background-position:200% 0}}
+.hint{text-align:center;color:#aebfee;font-size:.85rem;margin-top:14px}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<button id="music" onclick="toggleMusic()">🔊</button>
+<audio id="song" loop preload="auto" src="song.mp3"></audio>
+
+<!-- 1: Start -->
+<section id="start" class="screen active">
+  <div class="gift">🎁</div>
+  <h1>فيه هدية مستنياك يا أحمد</h1>
+  <p class="sub">A New Year Gift for Ahmed ✨</p>
+  <button class="btn" onclick="openGift()">افتح هديتك يا أحمد</button>
+</section>
+
+<!-- Main -->
+<section id="main" class="screen">
+  <div class="wrap">
+    <h2>🎁 A New Year Gift for Ahmed</h2>
+    <p class="sub" style="text-align:center">سنة جديدة وحكاية أجمل بوجودك ❤️</p>
+    <div class="nav">
+      <button class="on" onclick="tab('t1',this)">💌 الرسائل</button>
+      <button onclick="tab('t2',this)">🎀 المفاجآت</button>
+    </div>
+
+    <div id="t1" class="tab">
+      <div class="grid" id="msgGrid"></div>
+    </div>
+
+    <div id="t2" class="tab" style="display:none">
+      <div class="grid">
+        <div class="glass box" onclick="teddy()">🧸<small>دبدوب شايل قلب</small></div>
+        <div class="glass box" onclick="snow()">🔮<small>كرة الأمنيات</small></div>
+        <div class="glass box" onclick="album()">📖<small>ألبوم الذكريات</small></div>
+        <div class="glass box" onclick="listen()">🎵<small>صندوق الأغنية</small></div>
+        <div class="glass box" onclick="tenCards()">💎<small>10 حاجات مميزة فيك</small></div>
+        <div class="glass box" onclick="wishes()">🌠<small>أمنيات السنة الجديدة</small></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:26px"><button class="btn" onclick="finish()">النهاية ❤️</button></div>
+  </div>
+</section>
+
+<!-- End -->
+<section id="end" class="screen"><div><h1>بحبك يا روحي ❤️</h1><br><button class="btn" onclick="back()">رجوع</button></div></section>
+
+<div class="modal" id="modal"><div class="glass card"><div id="mc"></div><button class="btn close" onclick="closeM()">إغلاق</button></div></div>
+
+<script>
+/* ===== المحتوى (عدّليه من هنا) ===== */
+const MESSAGES=[
+`كل سنة وأنت معايا، وكل سنة وأنت أحلى وأغلى حاجة حصلتلي في الدنيا كلها..
+
+[ضعي هنا باقي الرسالة الأولى الطويلة]`,
+`لو سألوني إيه أمنيتك في السنة الجديدة، هقولهم ربنا يديمك في حياتي لآخر نفس. أنت مش جزء من حياتي، أنت حياتي كلها، وأنت الحاجة الحلوة اللي بتخليني أحب الدنيا. كل سنة وأنت معايا، وكل سنة وأنت حبيبي وصاحبي وأهلي وكل ناسي. 🥂💖`,
+`حبيتك من أول يوم شوفتك فيه، وكنت بالنسبالي أكتر من مجرد حبيب وهتفضل دايماً كده.. بقيت متعلقة بيك أوي ومش عاوزة أبعد عنك لحظة واحدة.
+ومع بداية السنة الجديدة، بوعدك إني هفضل معاك مهما حصل، وهفضل أحبك على طول عشان أنت أول حب في حياتي وأغلى شخص ليا. أنا عمري ما انبسطت ولا فرحت من قلبي قد ما بنبسط وأنا معاك، ومش عاوزاك تبعد عني أبداً.. فخليك جنبي دايماً عشان وجودك بيفرق معايا أوي وبيفرحني، وكل سنة وأنت معايا يا أغلى الناس. ❤️✨`,
+`حبيبي، والله العظيم بحياتي ما حبيت حد قد ما حبيتك، وبحبك وبحب كل تفاصيلك.. أيوه أنا مش هتكسف وهقول إني ولا حاجة من غيرك، وإن يومي مبيتعدلش غير لما أكلمك، وإنك أخدت كل الحب اللي في قلبي. لما بسمع صوتك قلبي بيرتاح بجد، مكنتش أعرف إني ممكن أحب كل الحب ده، ومش عارفة إزاي ربنا بيحبني أوي كده ورزقني بيك.
+أنا مكنتش أعرف إيه الحب ده ولا إحساسه عامل إزاي بس عرفته معاك، ومكنتش أعرف إنه حلو أوي كده. بعيداً عن أي مشاكل حصلت بينا، عمري ما هصدق غير قلبي؛ لأني عمري ما حد حبني كده، وأنا حبيت نفسي عشان أنت بتحبني. حبك في قلبي كل يوم بيزيد، وقلبي مبقاش عايز غيرك، وعيوني اتعودت عليك ومبقتش تشوف حد تاني. أنت الشخص الوحيد اللي محلي حياتي، والعمر مفيهوش سنين تانية عشان أحب فيها حد غيرك.
+وعايزاك تعرف إن أنا ضهرك وسندك وقت ما تضيق بيك الدنيا، وأنا حبيبتك وجنبك عشان أراضيك وقت ما تكون زعلان، وأنا صاحبتك وقت ما تحب تفضفض. خليك معايا دايماً وما تتغيرش عليا، وربنا يجمعنا ببعض على خير في السنة الجديدة وما يفرقناش أبداً. كل سنة وأنت منور حياتي، وكل سنة وأنت معايا يا أغلى دنيتي. ❤️✨🌸`,
+`يا حظ قلبي يوم ما اختارك، ويا حظ عيوني اللي شافتك، ويا حظ حياتي اللي أنت فيها، ويا حظي بيك. بعشقك وربنا مش عارفة أقول إيه، خلاص خلص الكلام وهو لسه موصفش اللي جوايا.. اللي جوايا ملوش حدود، حبي ليك قد السما والله.
+بحبك أوي، بحب إحساسي معاك، وبحب فرحة قلبي بيك. بحبك بكل ما فيك وبكل اللي ييجي منك، بحب عيوبك، بحب صوتك وعيونك وكلامك وكل حاجة فيك، أتعب وأنا أقول بحبك. ❤️`,
+`عايزة منك وعد واحد من قلبك.. اوعدني إنك تفضل جنبي دايماً، ومش تتخلى عني ولا تسيبني في يوم مهما حصل، عشان أنا بجد مقدرش أستغنى عنك ولا أتخيل حياتي من غيرك. وجودك معايا هو اللي مخليني مطمنة ومبسوطة.
+حبي ليك ملوش حدود، وتعلقي بيك أكبر بكتير من أي كلام ممكن أكتبه هنا.. فخليك دايماً متمسك بيا زي ما أنا متمسكة بيك. ❤️✨
+أنا بجد بحبك والله يا أحمد، وأعمل أي حاجة علشان خاطرك وعلشان تفضل معايا وجنبي.. حبيتك حب محدش هيحبهولك زيي، وعندي استعداد أعمل أي حاجة علشانك. مبسوطة أوي إن الشخص اللي بحبه بيحبني ومعايا، ومبسوطة من كل حاجة بينا، ومبسوطة إننا مع بعض وبنتكلم. 🥰
+💖`];
+
+const TEDDY="🧸💖\nالدبدوب بيقولك: ده قلبي ليك، خليه معاك طول السنة.";
+const SNOW_WISHES=["نفضل مع بعض دايماً 💞","سنة كلها ضحك وفرحة ✨","نحقق كل أحلامنا سوا 🌟","ربنا يجمعنا على خير 🤍"];
+const ALBUM=[ // ذكريات بالكلام فقط - عدّليها
+ {t:"أول يوم",d:"اكتبي هنا ذكرى أول يوم اتقابلنا أو اتكلمنا فيه."},
+ {t:"أحلى ضحكة",d:"اكتبي هنا موقف ضحكنا فيه من قلبنا."},
+ {t:"لحظة مميزة",d:"اكتبي هنا لحظة مش هتتنسي."},
+ {t:"أمنية لينا",d:"اكتبي هنا حلم نفسنا نعمله سوا."}];
+const TEN=[ // عدّليها بكلامك
+ "قلبك الحنين","صوتك اللي بيريحني","ضحكتك","طيبتك","حنيتك عليا",
+ "سندك ليا","عيونك","كلامك الحلو","إخلاصك","وجودك في حياتي"];
+
+/* ===== الواجهة ===== */
+const $=id=>document.getElementById(id);
+const song=$('song');let playing=false;
+function openGift(){
+  song.play().then(()=>{playing=true}).catch(()=>{});
+  $('music').style.display='block';$('music').textContent=playing?'🔊':'🔊';
+  show('main');
+}
+function toggleMusic(){ if(song.paused){song.play();$('music').textContent='🔊'}else{song.pause();$('music').textContent='🔇'} }
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');scrollTo(0,0)}
+function finish(){show('end')} function back(){show('main')}
+function tab(id,b){document.querySelectorAll('.tab').forEach(t=>t.style.display='none');$(id).style.display='block';
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function modal(html){$('mc').innerHTML=html;$('modal').classList.add('show')}
+function closeM(){$('modal').classList.remove('show')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+
+MESSAGES.forEach((m,i)=>{
+  const d=document.createElement('div');d.className='glass box';
+  d.innerHTML='💌<small>الرسالة '+['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'][i]+'</small>';
+  d.onclick=()=>{const p=document.createElement('div');p.style.whiteSpace='pre-line';p.textContent=m;modal('');$('mc').appendChild(p)};
+  $('msgGrid').appendChild(d);
+});
+function teddy(){modal('<div style="text-align:center;font-size:1.2rem;white-space:pre-line"><div style="font-size:90px">🧸</div>'+TEDDY+'</div>')}
+function snow(){const w=SNOW_WISHES[Math.floor(Math.random()*SNOW_WISHES.length)];
+  modal('<div style="text-align:center"><div style="font-size:90px">🔮</div><p>'+w+'</p><button class="btn" onclick="snow()">أمنية تانية</button></div>')}
+function album(){modal('<h2>📖 ألبوم الذكريات</h2>'+ALBUM.map(a=>'<div class="glass item"><b>'+a.t+'</b><br>'+a.d+'</div>').join(''))}
+function listen(){modal('<div style="text-align:center"><div style="font-size:70px">🎵</div><p>أغنيتنا</p><button class="btn" onclick="toggleMusic()">تشغيل / إيقاف</button></div>')}
+function tenCards(){modal('<h2>💎 10 حاجات مميزة فيك</h2><div class="cards">'+TEN.map((t,i)=>'<div class="glass flip" onclick="this.style.boxShadow=\'0 0 25px #9db8ff\'"><b>'+(i+1)+'</b>'+t+'</div>').join('')+'</div>')}
+function wishes(){
+  const saved=JSON.parse(localStorage.getItem('wishes')||'[]');
+  modal('<h2>🌠 أمنيات السنة الجديدة</h2><textarea id="w" rows="3" placeholder="اكتب أمنيتك..."></textarea><button class="btn" onclick="addW()">أضف أمنيتي ✨</button><div id="wl" style="margin-top:14px">'+saved.map(x=>'<div class="glass item">⭐ '+x.replace(/</g,'&lt;')+'</div>').join('')+'</div>')}
+function addW(){const v=$('w').value.trim();if(!v)return;const s=JSON.parse(localStorage.getItem('wishes')||'[]');s.push(v);localStorage.setItem('wishes',JSON.stringify(s));wishes()}
+
+/* ===== نجوم وثلوج ===== */
+const cv=$('fx'),c=cv.getContext('2d');let W,H,P=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+for(let i=0;i<140;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.5,v:Math.random()*.8+.3,s:Math.random()<.35,t:Math.random()*6});
+(function loop(){c.clearRect(0,0,W,H);
+  for(const p of P){p.t+=.03;
+    if(p.s){c.globalAlpha=.4+.6*Math.abs(Math.sin(p.t));c.fillStyle='#cfe0ff'}else{c.globalAlpha=.85;c.fillStyle='#fff';p.y+=p.v;p.x+=Math.sin(p.t)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}}
+    c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
+  requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
